@@ -177,7 +177,7 @@ $("loginForm").addEventListener("submit", async e => {
   });
 
   if(error) {
-    $("loginMessage").textContent = "Login failed. Check your details.";
+    $("loginMessage").textContent = "Login failed: " + error.message;
   } else {
     $("loginMessage").textContent = "Welcome, ADMIN!";
     await loadTeams();
