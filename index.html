@@ -1,0 +1,250 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TOUR 2V2 | Free Fire Clash Cup</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090909;color:white;font-family:Arial,sans-serif}
+header{text-align:center;padding:45px 15px;background:linear-gradient(140deg,#160000,#310000,#080808);border-bottom:2px solid #e11}
+h1{font-size:48px;color:#ff2929;margin:5px}
+h2{color:#ff3939}
+.gold{font-size:35px;color:#ffc342;font-weight:bold}
+nav{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:20px}
+a,button{cursor:pointer}
+a{color:#ff5555}
+button{background:#d71920;color:white;border:0;padding:13px 20px;border-radius:8px;font-weight:bold}
+button:hover{background:#ff3030}
+section{max-width:650px;margin:25px auto;padding:24px;background:#151515;border:1px solid #383838;border-radius:14px}
+input{width:100%;padding:13px;margin:7px 0 15px;background:#242424;color:white;border:1px solid #555;border-radius:7px}
+label{display:block;color:#ddd;margin-top:8px}
+.check{display:flex;gap:10px;align-items:center;margin:12px 0}
+.check input{width:auto;margin:0}
+.full{width:100%}
+.small{color:#aaa;font-size:13px}
+.hidden{display:none}
+.team{padding:15px;margin:12px 0;background:#252525;border-radius:9px}
+.status{color:#ffc342}
+footer{text-align:center;padding:30px;color:#777}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🔥 TOUR 2V2 🔥</h1>
+<p>FREE FIRE • CLASH SQUAD TOURNAMENT</p>
+<div class="gold">5,000 DM</div>
+<p>32 TEAMS • TOP 3 WINNERS</p>
+<p>📅 8 JANUARY</p>
+</header>
+
+<nav>
+<a href="#register">REGISTER</a>
+<a href="#prizes">PRIZES</a>
+<a href="#social">SOCIAL MEDIA</a>
+</nav>
+
+<section id="prizes">
+<h2>🏆 PRIZE POOL</h2>
+<p>🥇 1ST PLACE — 2,500 DM</p>
+<p>🥈 2ND PLACE — 1,500 DM</p>
+<p>🥉 3RD PLACE — 1,000 DM</p>
+</section>
+
+<section id="social">
+<h2>FOLLOW OUR CHANNELS</h2>
+<p>🎵 TikTok: <a href="https://www.tiktok.com/@boykaofficial.1" target="_blank">@boykaofficial.1</a></p>
+<p>🎥 Kick: <a href="https://kick.com/boyka_ffx1" target="_blank">@Boyka_ffx1</a></p>
+<p>All matches will be streamed LIVE on Kick.</p>
+</section>
+
+<section id="register">
+<h2>🔥 TEAM REGISTRATION</h2>
+<p class="small">The team leader registers both players.</p>
+<form id="regForm">
+<label>Team name</label>
+<input id="team" required maxlength="40" placeholder="Your team name">
+
+<h3>PLAYER 1 — LEADER</h3>
+<label>Free Fire nickname</label>
+<input id="p1" required maxlength="40">
+<label>Free Fire UID</label>
+<input id="id1" required maxlength="30">
+
+<h3>PLAYER 2 — TEAMMATE</h3>
+<label>Free Fire nickname</label>
+<input id="p2" required maxlength="40">
+<label>Free Fire UID</label>
+<input id="id2" required maxlength="30">
+
+<label class="check">
+<input type="checkbox" id="tt" required>
+I have followed TikTok @boykaofficial.1
+</label>
+<label class="check">
+<input type="checkbox" id="kick" required>
+I have followed Kick @Boyka_ffx1
+</label>
+<label class="check">
+<input type="checkbox" required>
+I agree to the tournament rules.
+</label>
+
+<button class="full" type="submit">REGISTER TEAM 🔥</button>
+<p id="regMessage" class="small"></p>
+</form>
+</section>
+
+<section>
+<h2>🔐 ADMIN LOGIN</h2>
+<p class="small">Private access for tournament organizer.</p>
+<form id="loginForm">
+<label>Admin email</label>
+<input type="email" id="email" required>
+<label>Password</label>
+<input type="password" id="password" required>
+<button class="full">LOGIN</button>
+</form>
+<p id="loginMessage" class="small"></p>
+</section>
+
+<section id="admin" class="hidden">
+<h2>👑 BOYKA ADMIN PANEL</h2>
+<p id="count">Loading teams...</p>
+<button id="logout">LOG OUT</button>
+<div id="teamList"></div>
+</section>
+
+<footer>
+TOUR 2V2 © 2027<br>
+FREE FIRE CLASH CUP
+</footer>
+
+<script>
+const SUPABASE_URL = "https://lmltvrzenexmdtidytja.supabase.co/rest/v1/";
+const SUPABASE_KEY = "sb_publishable_SKXfMPE9erUwDHWF_clm5A_8aemJjBS";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const $ = id => document.getElementById(id);
+
+$("regForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  $("regMessage").textContent = "Submitting...";
+
+  const data = {
+    team_name: $("team").value.trim(),
+    leader_nickname: $("p1").value.trim(),
+    leader_uid: $("id1").value.trim(),
+    partner_nickname: $("p2").value.trim(),
+    partner_uid: $("id2").value.trim(),
+    tiktok_follow: $("tt").checked,
+    kick_follow: $("kick").checked
+  };
+
+  if(data.leader_uid === data.partner_uid) {
+    $("regMessage").textContent = "Players must have different UIDs.";
+    return;
+  }
+
+  const {error} = await db.from("teams").insert(data);
+
+  if(error) {
+    $("regMessage").textContent =
+      error.message.includes("32 teams")
+      ? "Tournament is full!"
+      : "Registration failed: " + error.message;
+  } else {
+    $("regMessage").textContent =
+      "✅ Registration submitted! Waiting for ADMIN approval.";
+    $("regForm").reset();
+  }
+});
+
+$("loginForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  $("loginMessage").textContent = "Checking login...";
+
+  const {error} = await db.auth.signInWithPassword({
+    email: $("email").value,
+    password: $("password").value
+  });
+
+  if(error) {
+    $("loginMessage").textContent = "Login failed. Check your details.";
+  } else {
+    $("loginMessage").textContent = "Welcome, ADMIN!";
+    await loadTeams();
+  }
+});
+
+async function loadTeams() {
+  const {data,error} = await db.from("teams")
+    .select("*").order("created_at",{ascending:true});
+
+  if(error) {
+    $("loginMessage").textContent = error.message;
+    return;
+  }
+
+  $("admin").classList.remove("hidden");
+  $("count").textContent = data.length + " / 32 registrations";
+
+  $("teamList").innerHTML = "";
+
+  data.forEach(team => {
+    const card = document.createElement("div");
+    card.className = "team";
+
+    const title = document.createElement("h3");
+    title.textContent = team.team_name;
+
+    const details = document.createElement("p");
+    details.textContent =
+      team.leader_nickname + " (" + team.leader_uid + ") + " +
+      team.partner_nickname + " (" + team.partner_uid + ")";
+
+    const status = document.createElement("p");
+    status.className = "status";
+    status.textContent = "STATUS: " + team.status.toUpperCase();
+
+    card.append(title,details,status);
+
+    if(team.status === "pending") {
+      ["approved","rejected"].forEach(value => {
+        const btn = document.createElement("button");
+        btn.textContent = value.toUpperCase();
+        btn.style.marginRight = "8px";
+        btn.addEventListener("click", async () => {
+          const {error} = await db.from("teams")
+            .update({status:value}).eq("id",team.id);
+          if(error) alert(error.message);
+          else await loadTeams();
+        });
+        card.appendChild(btn);
+      });
+    }
+    $("teamList").appendChild(card);
+  });
+}
+
+$("logout").addEventListener("click",async()=>{
+  await db.auth.signOut();
+  $("admin").classList.add("hidden");
+  $("loginMessage").textContent="Logged out.";
+});
+
+db.auth.onAuthStateChange((event,session)=>{
+  if(session && event === "SIGNED_IN") {
+    setTimeout(loadTeams,0);
+  }
+});
+</script>
+</body>
+</html>
